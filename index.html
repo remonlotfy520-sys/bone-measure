@@ -1635,9 +1635,9 @@ function mvDrawRuler(ctx, u){
   const steps = [1,2,5,10,20,50,100,200,500,1000,2000,5000];
   let step = steps.find(s => s * ppu * mv.zoom >= 7) || 5000;
   ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang);
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(0, -T/2, L, T);
-  ctx.lineWidth = 1.5*u; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeRect(0, -T/2, L, T);
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 3*u;
+  ctx.fillStyle = 'rgba(255,214,10,.82)'; ctx.fillRect(0, -T/2, L, T);
+  ctx.lineWidth = 1.5*u; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeRect(0, -T/2, L, T);
+  ctx.fillStyle = '#000'; ctx.strokeStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.font = `bold ${Math.round(10*u)}px sans-serif`;
   const total = L / ppu;
   const majorEvery = mv.mmPerPx ? 10 : step * 5;
@@ -1656,12 +1656,12 @@ function mvDrawRuler(ctx, u){
   // مقابض الأطراف
   [r.a, r.b].forEach(q=>{
     ctx.beginPath(); ctx.arc(q.x, q.y, 9*u, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2.5*u; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5*u; ctx.strokeStyle = '#ff9500'; ctx.stroke();
   });
   // القراءة
   const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
   const nx = -Math.sin(ang), ny = Math.cos(ang);
-  mvLabel(ctx, mvLen(L) + '  ·  ' + Math.round(ang*180/Math.PI*10)/10 + '°', mx + nx*(T/2 + 16*u)*-1, my + ny*(T/2 + 16*u)*-1, u, '#ffffff');
+  mvLabel(ctx, mvLen(L) + '  ·  ' + Math.round(ang*180/Math.PI*10)/10 + '°', mx + nx*(T/2 + 16*u)*-1, my + ny*(T/2 + 16*u)*-1, u, '#ffd60a');
 }
 
 function mvSetTool(t){
