@@ -984,6 +984,18 @@ function mvStripManage(){
     draw();
   });
 }
+// القايمة الكاملة للأدوات (🛠): على الشاشات الصغيرة بتبقى فوق الشاشة، فبنبدّيها بعد شريط الأيقونات مش تحته
+function mvDockPlace(){
+  const dock = $('mvDock'), strip = $('mvStrip'), body = dock && dock.parentElement;
+  if(!dock || !strip || !body) return;
+  dock.style.right = ''; dock.style.left = '';
+  if(getComputedStyle(dock).position !== 'absolute' || getComputedStyle(strip).display === 'none') return;
+  const br = body.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+  if(!sr.width) return;
+  // القايمة بتلزق في جانب الشريط الفعلي (يمين في العربي، شمال في الإنجليزي)
+  if((sr.left + sr.right) / 2 > (br.left + br.right) / 2){ dock.style.left = 'auto'; dock.style.right = Math.max(0, Math.round(br.right - sr.left)) + 'px'; }
+  else { dock.style.right = 'auto'; dock.style.left = Math.max(0, Math.round(sr.right - br.left)) + 'px'; }
+}
 function mvLayoutSet(mode, save){
   if(MV_LAYOUTS.indexOf(mode) < 0) mode = 'float';
   const root = $('measureViewer'), body = root.querySelector('.mv-body'), dock = $('mvDock');
@@ -994,6 +1006,7 @@ function mvLayoutSet(mode, save){
     dock.classList.toggle('open', (mode === 'panel' && mvDockOpen) || (mode === 'strip' && mvStripFull));
     if(mode === 'float') mvFpLayout();
     if(mode === 'strip') mvStripRender();
+    mvDockPlace();
   });
   if(save){ try{ localStorage.setItem('mvLayout', mode); }catch(_){} }
 }
@@ -1035,7 +1048,10 @@ function mvLayoutInit(){
   body.prepend(dock); body.prepend(strip);
   $('mvDockFab').onclick = ()=> mvDockToggle();
   $('mvLayoutBtn').onclick = mvLayoutChoose;
-  $('mvLang').addEventListener('click', ()=> setTimeout(()=>{ mvStripRender(); }, 80));
+  $('mvLang').addEventListener('click', ()=> setTimeout(()=>{ mvStripRender(); mvDockPlace(); }, 80));
+  window.addEventListener('resize', mvDockPlace);
+  try{ const ro = new ResizeObserver(()=> mvDockPlace()); ro.observe($('mvStrip')); ro.observe(body); }catch(_){}
+  try{ new MutationObserver(()=> mvDockPlace()).observe($('measureViewer'), { attributes:true, attributeFilter:['class'] }); }catch(_){}
   mvLayoutSet(mvLayoutGet(), false);
 }
 
