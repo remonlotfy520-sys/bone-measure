@@ -92,6 +92,7 @@
     #mvSideFab{display:none;}
     .mv-side{position:absolute; top:0; bottom:0; right:0; z-index:5; width:min(78vw,230px); transform:translateX(100%); transition:transform .2s; box-shadow:-6px 0 20px rgba(0,0,0,.5);}
     .mv-side.open{transform:none;}
+    .mv-overlay .mv-side:not(.open){box-shadow:none !important;}
     .mv-cmp-grid{grid-template-columns:1fr; grid-template-rows:1fr 1fr;}
     .mv-overlay.ltr .mv-side{right:auto; left:0; transform:translateX(-100%); box-shadow:6px 0 20px rgba(0,0,0,.5);}
     .mv-overlay.ltr .mv-side.open{transform:none;}
@@ -984,17 +985,20 @@ function mvStripManage(){
     draw();
   });
 }
-// القايمة الكاملة للأدوات (🛠): على الشاشات الصغيرة بتبقى فوق الشاشة، فبنبدّيها بعد شريط الأيقونات مش تحته
+// القوايم اللي بتفتح من حافة الشاشة على الموبايل (القايمة الكاملة 🛠 + اللوحة الجانبية بتاعة الخطوات والمراحل): بنبدّيها بعد شريط الأيقونات مش تحته
 function mvDockPlace(){
-  const dock = $('mvDock'), strip = $('mvStrip'), body = dock && dock.parentElement;
-  if(!dock || !strip || !body) return;
-  dock.style.right = ''; dock.style.left = '';
-  if(getComputedStyle(dock).position !== 'absolute' || getComputedStyle(strip).display === 'none') return;
-  const br = body.getBoundingClientRect(), sr = strip.getBoundingClientRect();
-  if(!sr.width) return;
-  // القايمة بتلزق في جانب الشريط الفعلي (يمين في العربي، شمال في الإنجليزي)
-  if((sr.left + sr.right) / 2 > (br.left + br.right) / 2){ dock.style.left = 'auto'; dock.style.right = Math.max(0, Math.round(br.right - sr.left)) + 'px'; }
-  else { dock.style.right = 'auto'; dock.style.left = Math.max(0, Math.round(sr.right - br.left)) + 'px'; }
+  const strip = $('mvStrip'); if(!strip) return;
+  const stripOn = getComputedStyle(strip).display !== 'none';
+  ['mvDock', 'mvSide'].forEach(id=>{
+    const el = $(id), body = el && el.parentElement; if(!el || !body) return;
+    el.style.right = ''; el.style.left = '';
+    if(!stripOn || getComputedStyle(el).position !== 'absolute') return;
+    const br = body.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+    if(!sr.width) return;
+    // بتلزق في جانب الشريط الفعلي (يمين في العربي، شمال في الإنجليزي)
+    if((sr.left + sr.right) / 2 > (br.left + br.right) / 2){ el.style.left = 'auto'; el.style.right = Math.max(0, Math.round(br.right - sr.left)) + 'px'; }
+    else { el.style.right = 'auto'; el.style.left = Math.max(0, Math.round(sr.right - br.left)) + 'px'; }
+  });
 }
 function mvLayoutSet(mode, save){
   if(MV_LAYOUTS.indexOf(mode) < 0) mode = 'float';
